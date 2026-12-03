@@ -7,6 +7,8 @@
 # Usage:
 #   make compile        - Compile the project (synthesis + fitting + bitstream)
 #   make program        - Program the FPGA via JTAG (SRAM, volatile)
+#   make clean          - Remove all generated files
+#   make help           - Show this help message
 # =============================================================================
 
 # Project configuration
@@ -27,7 +29,7 @@ SOF_FILE     := $(OUTPUT_DIR)/$(PROJECT_NAME).sof
 # Targets
 # =============================================================================
 
-.PHONY: all compile program
+.PHONY: all compile program clean help
 
 # Default target
 all: compile
@@ -43,3 +45,25 @@ program: compile
 	@echo "=== Programming FPGA via JTAG ==="
 	$(QUARTUS_PGM) -m jtag -o "p;$(SOF_FILE)"
 	@echo "=== Programming complete ==="
+
+# Clean all generated files
+clean:
+	@echo "=== Cleaning generated files ==="
+	rm -rf $(OUTPUT_DIR)
+	rm -rf $(QUARTUS_DIR)/db
+	rm -rf $(QUARTUS_DIR)/incremental_db
+	rm -f $(QUARTUS_DIR)/*.rpt
+	rm -f $(QUARTUS_DIR)/*.smsg
+	@echo "=== Clean complete ==="
+
+# Help
+help:
+	@echo "Available targets:"
+	@echo "  compile        - Compile the project (default)"
+	@echo "  program        - Program FPGA via JTAG (SRAM, volatile)"
+	@echo "  clean          - Remove all generated files"
+	@echo "  help           - Show this help message"
+	@echo ""
+	@echo "Project: $(PROJECT_NAME)"
+	@echo "Top level: $(TOP_LEVEL)"
+	@echo "Quartus dir: $(QUARTUS_DIR)"
