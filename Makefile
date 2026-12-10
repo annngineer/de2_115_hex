@@ -21,9 +21,12 @@ QUARTUS_SH   := quartus_sh
 QUARTUS_PGM  := quartus_pgm
 
 # Paths (relative to repository root)
-QPF_FILE     := $(QUARTUS_DIR)/$(PROJECT_NAME)
+QPF_FILE     := $(QUARTUS_DIR)/$(PROJECT_NAME).qpf
 OUTPUT_DIR   := $(QUARTUS_DIR)/output_files
 SOF_FILE     := $(OUTPUT_DIR)/$(PROJECT_NAME).sof
+
+# Source files (recompile if any of these change)
+SRCS := $(wildcard src/*.v)
 
 # =============================================================================
 # Targets
@@ -34,13 +37,16 @@ SOF_FILE     := $(OUTPUT_DIR)/$(PROJECT_NAME).sof
 # Default target
 all: compile
 
-# Compile the project
-compile:
+# Compile the project - only if sources or settings changed
+# SOF_FILE is the actual output; Make checks its timestamp against SRCS
+$(SOF_FILE): $(SRCS)
 	@echo "=== Compiling project $(PROJECT_NAME) ==="
 	$(QUARTUS_SH) --flow compile $(QPF_FILE)
 	@echo "=== Compilation complete ==="
 
-# Program FPGA via JTAG (volatile, lost on power cycle)
+compile: $(SOF_FILE)
+
+# Program FPGA via JTAG
 program: compile
 	@echo "=== Programming FPGA via JTAG ==="
 	$(QUARTUS_PGM) -m jtag -o "p;$(SOF_FILE)"
